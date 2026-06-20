@@ -1,0 +1,43 @@
+import shutil
+import subprocess
+
+
+def _run(cmd):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        return r.returncode == 0, r.stdout.strip()
+    except Exception:
+        return False, ""
+
+
+def detect_available():
+    available = []
+    if shutil.which("ufw"):
+        available.append("ufw")
+    if shutil.which("nft"):
+        available.append("nftables")
+    if shutil.which("iptables"):
+        available.append("iptables")
+    return available
+
+
+def detect_active():
+    if shutil.which("ufw"):
+        ok, out = _run(["ufw", "status"])
+        if ok and "Status: active" in out:
+            return "ufw"
+    if shutil.which("nft"):
+        ok, out = _run(["nft", "list", "ruleset"])
+        if ok and out.strip():
+            return "nftables"
+    if shutil.which("iptables"):
+        ok, out = _run(["iptables", "-L", "-n"])
+        if ok and len(out.strip().splitlines()) > 8:
+            return "iptables"
+    return None
+
+
+def is_root():
+    if __import__('os').name == 'nt':
+        return True
+    return __import__('os').geteuid() == 0
