@@ -1,5 +1,6 @@
 import shutil
 import subprocess
+import platform
 
 
 def _run(cmd):
@@ -12,6 +13,12 @@ def _run(cmd):
 
 def detect_available():
     available = []
+    system = platform.system()
+
+    if system == "Windows":
+        available.append("windows")
+        return available
+
     if shutil.which("ufw"):
         available.append("ufw")
     if shutil.which("nft"):
@@ -22,6 +29,14 @@ def detect_available():
 
 
 def detect_active():
+    system = platform.system()
+
+    if system == "Windows":
+        ok, out = _run(["netsh", "advfirewall", "show", "allprofiles", "state"])
+        if ok and "ON" in out.upper():
+            return "windows"
+        return None
+
     if shutil.which("ufw"):
         ok, out = _run(["ufw", "status"])
         if ok and "Status: active" in out:
@@ -38,6 +53,6 @@ def detect_active():
 
 
 def is_root():
-    if __import__('os').name == 'nt':
+    if platform.system() == "Windows":
         return True
     return __import__('os').geteuid() == 0

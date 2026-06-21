@@ -1,7 +1,7 @@
 TEMPLATES = {
     "lockdown": {
         "name": "Lockdown",
-        "description": "Block ALL incoming traffic. Allow only outgoing and established connections.",
+        "description": "Block ALL incoming traffic. Allow only outgoing.",
         "icon": "🔒",
         "rules": {
             "nftables": [
@@ -16,6 +16,10 @@ TEMPLATES = {
             ],
             "ufw": [
                 {"type": "basic", "action": "deny"},
+            ],
+            "windows": [
+                {"type": "basic", "action": "block", "_comment": "block all inbound"},
+                {"type": "basic", "action": "allow", "_comment": "allow outbound"},
             ]
         },
         "default_policy": "drop"
@@ -38,6 +42,10 @@ TEMPLATES = {
             "ufw": [
                 {"type": "port", "protocol": "tcp", "dport": "22", "action": "allow"},
                 {"type": "basic", "action": "deny"},
+            ],
+            "windows": [
+                {"type": "port", "protocol": "tcp", "dport": "22", "action": "allow"},
+                {"type": "basic", "action": "block", "_comment": "block all other inbound"},
             ]
         },
         "default_policy": "drop"
@@ -66,6 +74,12 @@ TEMPLATES = {
                 {"type": "port", "protocol": "tcp", "dport": "80", "action": "allow"},
                 {"type": "port", "protocol": "tcp", "dport": "443", "action": "allow"},
                 {"type": "basic", "action": "deny"},
+            ],
+            "windows": [
+                {"type": "port", "protocol": "tcp", "dport": "22", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "80", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "443", "action": "allow"},
+                {"type": "basic", "action": "block", "_comment": "block all other inbound"},
             ]
         },
         "default_policy": "drop"
@@ -111,52 +125,60 @@ TEMPLATES = {
                 {"type": "port", "protocol": "udp", "dport": "500", "action": "allow"},
                 {"type": "port", "protocol": "udp", "dport": "3544", "action": "allow"},
                 {"type": "port", "protocol": "udp", "dport": "4500", "action": "allow"},
+            ],
+            "windows": [
+                {"type": "port", "protocol": "udp", "dport": "3478-3480", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "27015-27030", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "27015-27030", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "3074", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "3074", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "88", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "500", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "3544", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "4500", "action": "allow"},
+                {"type": "basic", "action": "allow", "_comment": "allow all outbound"},
             ]
         },
         "default_policy": "accept"
     },
     "work_from_home": {
         "name": "Work From Home",
-        "description": "Allow SSH, VPN, RDP, and common collaboration tools (Zoom, Teams, Slack).",
+        "description": "Allow RDP, VPN, and collaboration tools (Zoom, Teams).",
         "icon": "💼",
         "rules": {
             "nftables": [
                 {"type": "stateful", "state": "established,related", "action": "accept"},
-                {"type": "port", "protocol": "tcp", "dport": "22", "action": "accept"},
                 {"type": "port", "protocol": "tcp", "dport": "3389", "action": "accept"},
                 {"type": "port", "protocol": "udp", "dport": "1194", "action": "accept"},
                 {"type": "port", "protocol": "tcp", "dport": "1194", "action": "accept"},
-                {"type": "port", "protocol": "tcp", "dport": "88,443", "action": "accept"},
-                {"type": "port", "protocol": "udp", "dport": "88,443", "action": "accept"},
-                {"type": "port", "protocol": "tcp", "dport": "3478-3481", "action": "accept"},
-                {"type": "port", "protocol": "udp", "dport": "3478-3481", "action": "accept"},
                 {"type": "port", "protocol": "tcp", "dport": "80,443", "action": "accept"},
+                {"type": "port", "protocol": "udp", "dport": "3478-3481", "action": "accept"},
                 {"type": "basic", "action": "drop"},
             ],
             "iptables": [
                 {"type": "stateful", "state": "ESTABLISHED,RELATED", "action": "ACCEPT"},
-                {"type": "port", "protocol": "tcp", "dport": "22", "action": "ACCEPT"},
                 {"type": "port", "protocol": "tcp", "dport": "3389", "action": "ACCEPT"},
                 {"type": "port", "protocol": "udp", "dport": "1194", "action": "ACCEPT"},
                 {"type": "port", "protocol": "tcp", "dport": "1194", "action": "ACCEPT"},
-                {"type": "port", "protocol": "tcp", "dport": "88,443", "action": "ACCEPT"},
-                {"type": "port", "protocol": "udp", "dport": "88,443", "action": "ACCEPT"},
-                {"type": "port", "protocol": "tcp", "dport": "3478:3481", "action": "ACCEPT"},
-                {"type": "port", "protocol": "udp", "dport": "3478:3481", "action": "ACCEPT"},
                 {"type": "port", "protocol": "tcp", "dport": "80,443", "action": "ACCEPT"},
+                {"type": "port", "protocol": "udp", "dport": "3478:3481", "action": "ACCEPT"},
                 {"type": "basic", "action": "DROP"},
             ],
             "ufw": [
-                {"type": "port", "protocol": "tcp", "dport": "22", "action": "allow"},
                 {"type": "port", "protocol": "tcp", "dport": "3389", "action": "allow"},
                 {"type": "port", "protocol": "udp", "dport": "1194", "action": "allow"},
                 {"type": "port", "protocol": "tcp", "dport": "1194", "action": "allow"},
-                {"type": "port", "protocol": "tcp", "dport": "88,443", "action": "allow"},
-                {"type": "port", "protocol": "udp", "dport": "88,443", "action": "allow"},
-                {"type": "port", "protocol": "tcp", "dport": "3478:3481", "action": "allow"},
-                {"type": "port", "protocol": "udp", "dport": "3478:3481", "action": "allow"},
                 {"type": "port", "protocol": "tcp", "dport": "80,443", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "3478:3481", "action": "allow"},
                 {"type": "basic", "action": "deny"},
+            ],
+            "windows": [
+                {"type": "port", "protocol": "tcp", "dport": "3389", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "1194", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "1194", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "80,443", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "3478-3481", "action": "allow"},
+                {"type": "basic", "action": "block", "_comment": "block all other inbound"},
             ]
         },
         "default_policy": "drop"
@@ -182,6 +204,12 @@ TEMPLATES = {
                 {"type": "ip", "source": "104.16.0.0/12", "action": "deny"},
                 {"type": "ip", "source": "172.64.0.0/13", "action": "deny"},
                 {"type": "ip", "source": "192.168.0.0/16", "action": "allow"},
+            ],
+            "windows": [
+                {"type": "ip", "source": "104.16.0.0/12", "action": "block"},
+                {"type": "ip", "source": "172.64.0.0/13", "action": "block"},
+                {"type": "ip", "source": "192.168.0.0/16", "action": "allow"},
+                {"type": "basic", "action": "allow"},
             ]
         },
         "default_policy": "accept"
