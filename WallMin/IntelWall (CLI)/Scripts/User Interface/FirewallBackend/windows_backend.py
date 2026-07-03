@@ -1,4 +1,3 @@
-import subprocess
 import platform
 from FirewallBackend.base import FirewallBackend
 

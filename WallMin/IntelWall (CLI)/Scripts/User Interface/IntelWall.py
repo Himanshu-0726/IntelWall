@@ -4,8 +4,7 @@
 import os
 import sys
 import json
-import random
-import string
+import hashlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -28,12 +27,9 @@ NFTABLES_TABLES = ["filter", "nat", "mangle", "raw", "security"]
 class User:
     def __init__(self, username):
         self.username = username
-        self.user_id = self.generate_unique_id()
+        self.user_id = hashlib.sha256(username.encode()).hexdigest()[:16]
         self.filepath = f"{self.user_id}.json"
         self.data = self.load_user_data()
-
-    def generate_unique_id(self):
-        return ''.join(random.choices(string.ascii_letters + string.digits, k=16))
 
     def load_user_data(self):
         if os.path.exists(self.filepath):
@@ -468,9 +464,14 @@ def manage_delete(delete, table_name, backend, user):
                         success, result = backend.execute(cmd)
                         color = "green" if success else "red"
                         display_panel("Firewall", f"[bold {color}]{result}[/bold {color}]", color)
-
-                del user.data["chains"][chain_name]
-                display_panel("Deleted", f"[bold green]Chain '{chain_name}' deleted.[/bold green]", "green")
+                        if success:
+                            del user.data["chains"][chain_name]
+                            display_panel("Deleted", f"[bold green]Chain '{chain_name}' deleted.[/bold green]", "green")
+                        else:
+                            display_panel("Error", f"[bold red]Backend delete failed. Chain '{chain_name}' kept in data.[/bold red]", "red")
+                else:
+                    del user.data["chains"][chain_name]
+                    display_panel("Deleted", f"[bold green]Chain '{chain_name}' deleted.[/bold green]", "green")
             else:
                 display_panel("Not Found", f"[bold red]Chain '{chain_name}' not found.[/bold red]", "red")
 
@@ -578,7 +579,14 @@ def main():
         choice = get_input("[bold yellow]Enter choice: [/bold yellow]")
 
         if choice == "1":
-            manage_templates(backend, user)
+            if backend:
+                manage_templates(backend, user)
+            else:
+                display_panel(
+                    "Demo Mode",
+                    "[bold yellow]Templates require a firewall backend.\nRun on Linux with nftables/iptables/UFW to use templates.[/bold yellow]",
+                    "yellow"
+                )
         elif choice == "2":
             if backend:
                 table_name = choose_table()
