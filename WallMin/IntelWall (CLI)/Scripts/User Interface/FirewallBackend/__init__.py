@@ -4,12 +4,14 @@ from FirewallBackend.nftables_backend import NftablesBackend
 from FirewallBackend.iptables_backend import IptablesBackend
 from FirewallBackend.ufw_backend import UfwBackend
 from FirewallBackend.windows_backend import WindowsBackend
+from FirewallBackend.macos_backend import MacosBackend
 
 BACKENDS = {
     "nftables": NftablesBackend,
     "iptables": IptablesBackend,
     "ufw": UfwBackend,
     "windows": WindowsBackend,
+    "macos": MacosBackend,
 }
 
 def get_backend(name):

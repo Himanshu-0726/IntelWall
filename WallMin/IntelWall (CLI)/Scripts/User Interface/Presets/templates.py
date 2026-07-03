@@ -20,6 +20,10 @@ TEMPLATES = {
             "windows": [
                 {"type": "basic", "action": "block", "_comment": "block all inbound"},
                 {"type": "basic", "action": "allow", "_comment": "allow outbound"},
+            ],
+            "macos": [
+                {"type": "stateful", "state": "established,related", "action": "allow"},
+                {"type": "basic", "action": "block", "_comment": "block all inbound"},
             ]
         },
         "default_policy": "drop"
@@ -46,6 +50,11 @@ TEMPLATES = {
             "windows": [
                 {"type": "port", "protocol": "tcp", "dport": "22", "action": "allow"},
                 {"type": "basic", "action": "block", "_comment": "block all other inbound"},
+            ],
+            "macos": [
+                {"type": "stateful", "state": "established,related", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "22", "action": "allow"},
+                {"type": "basic", "action": "block"},
             ]
         },
         "default_policy": "drop"
@@ -80,6 +89,13 @@ TEMPLATES = {
                 {"type": "port", "protocol": "tcp", "dport": "80", "action": "allow"},
                 {"type": "port", "protocol": "tcp", "dport": "443", "action": "allow"},
                 {"type": "basic", "action": "block", "_comment": "block all other inbound"},
+            ],
+            "macos": [
+                {"type": "stateful", "state": "established,related", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "22", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "80", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "443", "action": "allow"},
+                {"type": "basic", "action": "block"},
             ]
         },
         "default_policy": "drop"
@@ -137,6 +153,18 @@ TEMPLATES = {
                 {"type": "port", "protocol": "udp", "dport": "3544", "action": "allow"},
                 {"type": "port", "protocol": "udp", "dport": "4500", "action": "allow"},
                 {"type": "basic", "action": "allow", "_comment": "allow all outbound"},
+            ],
+            "macos": [
+                {"type": "stateful", "state": "established,related", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "3478-3480", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "27015-27030", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "27015-27030", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "3074", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "3074", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "88", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "500", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "3544", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "4500", "action": "allow"},
             ]
         },
         "default_policy": "accept"
@@ -179,6 +207,15 @@ TEMPLATES = {
                 {"type": "port", "protocol": "tcp", "dport": "80,443", "action": "allow"},
                 {"type": "port", "protocol": "udp", "dport": "3478-3481", "action": "allow"},
                 {"type": "basic", "action": "block", "_comment": "block all other inbound"},
+            ],
+            "macos": [
+                {"type": "stateful", "state": "established,related", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "3389", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "1194", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "1194", "action": "allow"},
+                {"type": "port", "protocol": "tcp", "dport": "80,443", "action": "allow"},
+                {"type": "port", "protocol": "udp", "dport": "3478-3481", "action": "allow"},
+                {"type": "basic", "action": "block"},
             ]
         },
         "default_policy": "drop"
@@ -206,6 +243,12 @@ TEMPLATES = {
                 {"type": "ip", "source": "192.168.0.0/16", "action": "allow"},
             ],
             "windows": [
+                {"type": "ip", "source": "104.16.0.0/12", "action": "block"},
+                {"type": "ip", "source": "172.64.0.0/13", "action": "block"},
+                {"type": "ip", "source": "192.168.0.0/16", "action": "allow"},
+                {"type": "basic", "action": "allow"},
+            ],
+            "macos": [
                 {"type": "ip", "source": "104.16.0.0/12", "action": "block"},
                 {"type": "ip", "source": "172.64.0.0/13", "action": "block"},
                 {"type": "ip", "source": "192.168.0.0/16", "action": "allow"},

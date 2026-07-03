@@ -20,9 +20,20 @@ IntelWall is not just a platform for creating and managing firewall rules easily
 - **Dynamic Traffic Allowance**: IntelWall provides the functionality to allow network traffic that is not already permitted via IntelBoard.
 - **IntelGuard Logging**: IntelWall's IntelGuard is an advanced tool that not only collects network logs of each application but also performs intelligent log analysis to detect patterns, anomalies, and potential security threats before sending them to IntelWall's central server.
 
-## Current Development Focus
+## Cross-Platform Support
 
-For the period 2024-2025, IntelWall will focus exclusively on Linux, leveraging the Netfilter framework and iptables firewall system to develop and deploy robust firewall rules.
+| Platform | Firewall Backend | Status |
+|----------|------------------|--------|
+| Linux | nftables, iptables, UFW | Full support |
+| Windows | Windows Firewall (netsh) | Full support |
+| macOS | pf (pfctl) | Full support |
+
+## Development Focus
+
+IntelWall supports all major platforms:
+- **Linux**: nftables, iptables, UFW backends
+- **Windows**: Windows Firewall (netsh advfirewall) backend
+- **macOS**: pf (pfctl) backend
 
 ## Additional Features
 

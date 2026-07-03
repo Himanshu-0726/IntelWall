@@ -1,3 +1,5 @@
+import os
+import tempfile
 from FirewallBackend.base import FirewallBackend
 
 
@@ -79,6 +81,20 @@ class UfwBackend(FirewallBackend):
         ok, out = self.run_command(["ufw", "disable"])
         if not ok:
             return False, out
+        if state:
+            try:
+                fd, rules_file = tempfile.mkstemp(prefix="intelwall_ufw_", suffix=".rules")
+                with os.fdopen(fd, "w") as f:
+                    f.write(state)
+                restore_ok, restore_out = self.run_command(["ufw", "import", rules_file])
+                try:
+                    os.remove(rules_file)
+                except OSError:
+                    pass
+                if restore_ok:
+                    return True, restore_out
+            except Exception:
+                pass
         try:
             import subprocess
             r = subprocess.run(

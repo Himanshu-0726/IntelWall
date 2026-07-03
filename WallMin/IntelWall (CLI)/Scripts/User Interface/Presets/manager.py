@@ -13,15 +13,27 @@ def _ensure_data_dir():
 def _load_presets():
     _ensure_data_dir()
     if os.path.exists(PRESETS_FILE):
-        with open(PRESETS_FILE, "r") as f:
-            return json.load(f)
+        try:
+            with open(PRESETS_FILE, "r") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, ValueError):
+            backup_path = PRESETS_FILE + ".bak"
+            try:
+                os.replace(PRESETS_FILE, backup_path)
+            except OSError:
+                pass
+            return {}
     return {}
 
 
 def _save_presets(presets):
     _ensure_data_dir()
-    with open(PRESETS_FILE, "w") as f:
-        json.dump(presets, f, indent=4)
+    try:
+        with open(PRESETS_FILE, "w") as f:
+            json.dump(presets, f, indent=4)
+    except OSError:
+        return False
+    return True
 
 
 def save_preset(name, backend_name, snapshot, chains_data=None):

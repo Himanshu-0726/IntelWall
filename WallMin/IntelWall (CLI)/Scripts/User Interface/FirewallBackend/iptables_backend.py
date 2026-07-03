@@ -61,9 +61,11 @@ class IptablesBackend(FirewallBackend):
 
         elif rule_type == "rate_limit":
             limit = rule_dict.get("limit", "10")
+            if "/" not in limit:
+                limit = f"{limit}/sec"
             burst = rule_dict.get("burst", "20")
             action = rule_dict.get("action", "ACCEPT").upper()
-            parts += ["-m", "limit", "--limit", f"{limit}/sec", "--limit-burst", burst, "-j", action]
+            parts += ["-m", "limit", "--limit", limit, "--limit-burst", burst, "-j", action]
 
         elif rule_type == "advanced":
             raw = rule_dict.get("raw_rule", "-j ACCEPT")
@@ -96,10 +98,23 @@ class IptablesBackend(FirewallBackend):
         return out if ok else ""
 
     def restore(self, state):
-        cmd = ["iptables-restore"]
         try:
             import subprocess
-            r = subprocess.run(cmd, input=state, capture_output=True, text=True, timeout=30)
+            r = subprocess.run(
+                ["iptables-restore"],
+                input=state,
+                capture_output=True,
+                text=True,
+                timeout=30
+            )
+            if r.returncode != 0:
+                r = subprocess.run(
+                    ["sudo", "iptables-restore"],
+                    input=state,
+                    capture_output=True,
+                    text=True,
+                    timeout=30
+                )
             return r.returncode == 0, r.stdout.strip() or r.stderr.strip()
         except Exception as e:
             return False, str(e)

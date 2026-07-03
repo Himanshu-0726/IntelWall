@@ -295,6 +295,9 @@ def manage_presets_ui(backend):
         else:
             lines.append("[bold red]No presets saved yet.[/bold red]")
 
+        if presets:
+            lines.append(f"[bold yellow]R. Rollback a preset[/bold yellow]")
+            lines.append(f"[bold yellow]D. Delete a preset[/bold yellow]")
         lines.append("[bold yellow]0. Back[/bold yellow]")
 
         display_panel(
@@ -307,9 +310,6 @@ def manage_presets_ui(backend):
         if not presets:
             get_input("[bold yellow]Press Enter to go back: [/bold yellow]")
             break
-
-        lines.append(f"[bold yellow]R. Rollback a preset[/bold yellow]")
-        lines.append(f"[bold yellow]D. Delete a preset[/bold yellow]")
 
         choice = get_input("[bold yellow]Enter choice (number/R/D/0): [/bold yellow]")
 

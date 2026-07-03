@@ -1,4 +1,6 @@
 import platform
+import os
+import tempfile
 from FirewallBackend.base import FirewallBackend
 
 
@@ -126,19 +128,29 @@ class WindowsBackend(FirewallBackend):
     def build_flush_command(self, table=None):
         return [
             "netsh", "advfirewall", "firewall", "delete", "rule",
-            "name", "all"
+            "name", "all", "dir", "in", "remoteip=any"
         ]
 
     def backup(self):
+        backup_path = os.path.join(tempfile.gettempdir(), "intelwall_backup.wfw")
         ok, out = self.run_command(
-            ["netsh", "advfirewall", "export", r"C:\temp\intelwall_backup.wfw"],
+            ["netsh", "advfirewall", "export", backup_path],
             require_root=False
         )
-        return out if ok else ""
+        if ok:
+            try:
+                with open(backup_path, "r", encoding="utf-16", errors="ignore") as f:
+                    return f.read()
+            except Exception:
+                return backup_path
+        return ""
 
     def restore(self, state):
+        backup_path = os.path.join(tempfile.gettempdir(), "intelwall_backup.wfw")
+        if state and os.path.exists(state):
+            backup_path = state
         ok, out = self.run_command(
-            ["netsh", "advfirewall", "import", r"C:\temp\intelwall_backup.wfw"],
+            ["netsh", "advfirewall", "import", backup_path],
             require_root=False
         )
         return ok, out

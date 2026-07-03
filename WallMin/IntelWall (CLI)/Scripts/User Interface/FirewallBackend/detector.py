@@ -1,6 +1,7 @@
 import shutil
 import subprocess
 import platform
+import os
 
 
 def _run(cmd):
@@ -17,6 +18,11 @@ def detect_available():
 
     if system == "Windows":
         available.append("windows")
+        return available
+
+    if system == "Darwin":
+        if shutil.which("pfctl"):
+            available.append("macos")
         return available
 
     if shutil.which("ufw"):
@@ -37,6 +43,12 @@ def detect_active():
             return "windows"
         return None
 
+    if system == "Darwin":
+        ok, out = _run(["pfctl", "-s", "info"])
+        if ok and "Status: Enabled" in out:
+            return "macos"
+        return None
+
     if shutil.which("ufw"):
         ok, out = _run(["ufw", "status"])
         if ok and "Status: active" in out:
@@ -55,4 +67,9 @@ def detect_active():
 def is_root():
     if platform.system() == "Windows":
         return True
+    if platform.system() == "Darwin":
+        try:
+            return os.geteuid() == 0
+        except AttributeError:
+            return True
     return __import__('os').geteuid() == 0
