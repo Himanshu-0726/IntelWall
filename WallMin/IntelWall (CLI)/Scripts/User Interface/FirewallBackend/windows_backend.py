@@ -103,6 +103,12 @@ class WindowsBackend(FirewallBackend):
         elif rule_type == "advanced":
             raw = rule_dict.get("raw_rule", "")
             if raw:
+                # Block dangerous commands that could destroy existing rules
+                forbidden = ['delete', 'flush', 'reset', 'remove', 'disable']
+                raw_lower = raw.lower()
+                for word in forbidden:
+                    if word in raw_lower:
+                        return None
                 parts += raw.split()
                 return parts
             return None

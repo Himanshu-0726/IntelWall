@@ -67,6 +67,12 @@ class NftablesBackend(FirewallBackend):
 
         elif rule_type == "advanced":
             raw = rule_dict.get("raw_rule", "accept")
+            # Block dangerous commands
+            forbidden = ['delete', 'flush', 'reset', 'remove', 'table']
+            raw_lower = raw.lower()
+            for word in forbidden:
+                if word in raw_lower:
+                    return parts
             parts += raw.split()
 
         return parts

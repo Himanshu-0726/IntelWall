@@ -69,6 +69,12 @@ class IptablesBackend(FirewallBackend):
 
         elif rule_type == "advanced":
             raw = rule_dict.get("raw_rule", "-j ACCEPT")
+            # Block dangerous commands
+            forbidden = ['-F', '-X', '-P', '--flush', '--delete', '--policy']
+            raw_lower = raw.lower()
+            for word in forbidden:
+                if word.lower() in raw_lower:
+                    return parts
             parts += raw.split()
 
         return parts

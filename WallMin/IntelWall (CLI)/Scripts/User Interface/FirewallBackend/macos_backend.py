@@ -78,6 +78,12 @@ class MacosBackend(FirewallBackend):
         elif rule_type == "advanced":
             raw = rule_dict.get("raw_rule", "")
             if raw:
+                # Block dangerous commands
+                forbidden = ['flush', 'delete', 'reset', 'scrub']
+                raw_lower = raw.lower()
+                for word in forbidden:
+                    if word in raw_lower:
+                        return parts
                 return raw.split()
             return None
 

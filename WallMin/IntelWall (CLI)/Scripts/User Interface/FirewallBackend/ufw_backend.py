@@ -57,7 +57,15 @@ class UfwBackend(FirewallBackend):
 
         elif rule_type == "advanced":
             raw = rule_dict.get("raw_rule", "")
-            return ["ufw"] + raw.split() if raw else None
+            if raw:
+                # Block dangerous commands
+                forbidden = ['delete', 'flush', 'reset', 'disable', 'reset']
+                raw_lower = raw.lower()
+                for word in forbidden:
+                    if word in raw_lower:
+                        return None
+                return ["ufw"] + raw.split()
+            return None
 
         return None
 
